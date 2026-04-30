@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ランダムボイス抽選</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding: 40px;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 1.5em;
+      color: #333;
+    }
+    #downloads {
+      margin-top: 20px;
+    }
+    a {
+      display: block;
+      margin: 10px;
+      color: #007bff;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <h1>ボイスデータ 抽選ページ</h1>
+  <p>このページは、URLを知った人だけが引けるランダム抽選ページです。</p>
+
+  <div id="controls">
+    <button id="drawBtn">抽選ボタン（1回だけ）</button>
+  </div>
+
+  <div id="result"></div>
+  <div id="downloads"></div>
+
+  <script>
+    // ダウンロードURLの一覧（例）
+    const voiceUrls = [
+      'https://drive.google.com/file/d/1wnvvfR6XqP_y9b2zLHtr0EQ0vpTaoSBz/view?usp=drive_link',
+      'https://drive.google.com/file/d/1K7HZ9tZzK2zYMMAGyjWYNZ-ddguqqBeP/view?usp=drive_link',
+      'https://drive.google.com/file/d/1829XsPzyDpadX7kl9fCIu5P9L-wc7uHA/view?usp=drive_link',
+      'https://drive.google.com/file/d/15O9eeobC46CD7yfHAY2nsa5GU5V7K_UD/view?usp=drive_link',
+      'https://drive.google.com/file/d/1vYabWjSjDfreVUZfMcjX0Plo--ujkHOJ/view?usp=drive_link',
+      'https://drive.google.com/file/d/168st4Zy0l51Vqkz9DilVS0EHS4Wz36Xt/view?usp=drive_link',
+      'https://drive.google.com/file/d/1LDUoTMPDDpios7plAgnVzK2XvRBDnwcc/view?usp=drive_link',
+      'https://drive.google.com/file/d/1wfK4WRzWvWVJmxfOvEL4OVuZAHDHq6ii/view?usp=drive_link',
+      'https://drive.google.com/file/d/1KQ1ggSbd-UYoSMaELe7pboWcpoubN5sN/view?usp=drive_link'
+    ];
+
+    // ローカルストレージから結果を取得
+    const storedResultKey = 'voice_result';
+    let result = localStorage.getItem(storedResultKey);
+
+    // 初回：結果がまだないとき
+    if (!result) {
+      // ランダムで 1〜9 を選ぶ（0〜8 の配列なので ±1）
+      result = Math.floor(Math.random() * 9) + 1;
+      // ローカルストレージに保存
+      localStorage.setItem(storedResultKey, result);
+    }
+
+    // 結果を画面に表示
+    document.getElementById('result').innerHTML = `抽選結果：ボイス No.${result}`;
+
+    // ダウンロードリンクを表示
+    const voiceIndex = result - 1; // 1〜9 を 0〜8 に変換
+    const downloadUrl = voiceUrls[voiceIndex];
+    const downloadsDiv = document.getElementById('downloads');
+    downloadsDiv.innerHTML += `<a href="${downloadUrl}" target="_blank">ボイス No.${result} をダウンロード</a>`;
+
+    // 抽選ボタンを1回だけ押せるように
+    const drawBtn = document.getElementById('drawBtn');
+    if (result) {
+      drawBtn.textContent = '結果はすでに決まっています';
+      drawBtn.disabled = true;
+    } else {
+      drawBtn.addEventListener('click', function() {
+        // 既に結果が保存されていたら、再抽選はさせない
+        if (!localStorage.getItem(storedResultKey)) {
+          result = Math.floor(Math.random() * 9) + 1;
+          localStorage.setItem(storedResultKey, result);
+          document.getElementById('result').innerHTML = `抽選結果：ボイス No.${result}`;
+          downloadsDiv.innerHTML += `<a href="${voiceUrls[result - 1]}" target="_blank">ボイス No.${result} をダウンロード</a>`;
+          drawBtn.disabled = true;
+          drawBtn.textContent = '結果はすでに決まっています';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
