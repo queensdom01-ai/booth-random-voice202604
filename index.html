@@ -1,46 +1,55 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <title>ランダムボイス抽選</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ボイスデータ 抽選ページ</title>
   <style>
     body {
       font-family: sans-serif;
       text-align: center;
-      padding: 40px;
+      padding: 40px 20px;
+      line-height: 1.6;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
     }
     #result {
-      margin-top: 20px;
-      font-size: 1.5em;
-      color: #333;
+      margin-top: 24px;
+      font-size: 1.5rem;
     }
     #downloads {
-      margin-top: 20px;
+      margin-top: 16px;
     }
     a {
-      display: block;
-      margin: 10px;
-      color: #007bff;
-      text-decoration: none;
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 1.1rem;
     }
-    a:hover {
-      text-decoration: underline;
+    .small {
+      color: #666;
+      font-size: 0.95rem;
     }
   </style>
 </head>
 <body>
   <h1>ボイスデータ 抽選ページ</h1>
-  <p>このページは、URLを知った人だけが引けるランダム抽選ページです。</p>
+  <p class="small">URLごとに1回だけ抽選され、結果は固定されます。</p>
 
   <div id="controls">
-    <button id="drawBtn">抽選ボタン（1回だけ）</button>
+    <button id="drawBtn">抽選する</button>
   </div>
 
   <div id="result"></div>
   <div id="downloads"></div>
 
   <script>
-    // ダウンロードURLの一覧（例）
     const voiceUrls = [
       'https://drive.google.com/file/d/1wnvvfR6XqP_y9b2zLHtr0EQ0vpTaoSBz/view?usp=drive_link',
       'https://drive.google.com/file/d/1K7HZ9tZzK2zYMMAGyjWYNZ-ddguqqBeP/view?usp=drive_link',
@@ -53,45 +62,42 @@
       'https://drive.google.com/file/d/1KQ1ggSbd-UYoSMaELe7pboWcpoubN5sN/view?usp=drive_link'
     ];
 
-    // ローカルストレージから結果を取得
-    const storedResultKey = 'voice_result';
-    let result = localStorage.getItem(storedResultKey);
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id") || "default";
+    const key = `voice_result_${id}`;
 
-    // 初回：結果がまだないとき
-    if (!result) {
-      // ランダムで 1〜9 を選ぶ（0〜8 の配列なので ±1）
-      result = Math.floor(Math.random() * 9) + 1;
-      // ローカルストレージに保存
-      localStorage.setItem(storedResultKey, result);
-    }
+    const resultEl = document.getElementById("result");
+    const downloadsEl = document.getElementById("downloads");
+    const drawBtn = document.getElementById("drawBtn");
 
-    // 結果を画面に表示
-    document.getElementById('result').innerHTML = `抽選結果：ボイス No.${result}`;
-
-    // ダウンロードリンクを表示
-    const voiceIndex = result - 1; // 1〜9 を 0〜8 に変換
-    const downloadUrl = voiceUrls[voiceIndex];
-    const downloadsDiv = document.getElementById('downloads');
-    downloadsDiv.innerHTML += `<a href="${downloadUrl}" target="_blank">ボイス No.${result} をダウンロード</a>`;
-
-    // 抽選ボタンを1回だけ押せるように
-    const drawBtn = document.getElementById('drawBtn');
-    if (result) {
-      drawBtn.textContent = '結果はすでに決まっています';
+    function render(result) {
+      resultEl.textContent = `抽選結果：ボイス No.${result}`;
+      const url = voiceUrls[result - 1];
+      downloadsEl.innerHTML = `<a href="${url}" target="_blank" rel="noopener">ボイス No.${result} をダウンロード</a>`;
       drawBtn.disabled = true;
-    } else {
-      drawBtn.addEventListener('click', function() {
-        // 既に結果が保存されていたら、再抽選はさせない
-        if (!localStorage.getItem(storedResultKey)) {
-          result = Math.floor(Math.random() * 9) + 1;
-          localStorage.setItem(storedResultKey, result);
-          document.getElementById('result').innerHTML = `抽選結果：ボイス No.${result}`;
-          downloadsDiv.innerHTML += `<a href="${voiceUrls[result - 1]}" target="_blank">ボイス No.${result} をダウンロード</a>`;
-          drawBtn.disabled = true;
-          drawBtn.textContent = '結果はすでに決まっています';
-        }
-      });
+      drawBtn.textContent = "このURLの結果は確定しています";
     }
+
+    const saved = localStorage.getItem(key);
+
+    if (saved) {
+      render(saved);
+    } else {
+      drawBtn.disabled = false;
+      drawBtn.textContent = "抽選する";
+    }
+
+    drawBtn.addEventListener("click", () => {
+      const savedNow = localStorage.getItem(key);
+      if (savedNow) {
+        render(savedNow);
+        return;
+      }
+
+      const result = Math.floor(Math.random() * 9) + 1;
+      localStorage.setItem(key, String(result));
+      render(result);
+    });
   </script>
 </body>
 </html>
